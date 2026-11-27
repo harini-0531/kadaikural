@@ -1,0 +1,7 @@
+services:
+  kadaikural:
+    build: .
+    container_name: kadaikural-app
+    ports:
+      - "3000:80"
+    restart: unless-stopped

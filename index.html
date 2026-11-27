@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173c35">
+  <meta name="description" content="KadaiKural helps small shop owners record sales and update stock using their voice.">
+  <title>KadaiKural | Voice-first shop assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#top" aria-label="KadaiKural home">
+        <span class="brand-mark" aria-hidden="true">க</span>
+        <span class="brand-copy"><strong>KadaiKural</strong><small>YOUR SHOP, YOUR VOICE</small></span>
+      </a>
+
+      <div class="shop-switcher">
+        <span class="shop-avatar">SS</span>
+        <span class="shop-details"><strong>Sri Stores</strong><small>Small retail shop</small></span>
+        <span class="switch-chevron" aria-hidden="true">⌄</span>
+      </div>
+
+      <p class="nav-label">WORKSPACE</p>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview"><span class="nav-icon">▦</span> Overview</a>
+        <a class="nav-link" href="#inventory"><span class="nav-icon">▤</span> My stock</a>
+        <a class="nav-link" href="#recent-sales"><span class="nav-icon">◷</span> Sales history</a>
+      </nav>
+
+      <div class="sidebar-help">
+        <div class="help-icon">✦</div>
+        <strong>Speak naturally</strong>
+        <p>Tell KadaiKural what you sold. Check the details before saving.</p>
+        <button class="text-button" id="showExampleButton" type="button">See an example <span>↗</span></button>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span>Demo mode · Data saved on this device</span>
+      </div>
+    </aside>
+
+    <main class="main-content" id="top">
+      <header class="topbar">
+        <div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
+        <div class="topbar-actions">
+          <label class="language-control" for="languageSelect"><span>Language</span>
+            <select id="languageSelect" aria-label="Choose voice language">
+              <option value="en-IN">English</option>
+              <option value="ta-IN">தமிழ்</option>
+            </select>
+          </label>
+          <div class="profile-avatar" title="Shop owner">H</div>
+        </div>
+      </header>
+
+      <section class="page-heading" id="overview">
+        <div>
+          <p class="eyebrow" id="currentDate">TODAY</p>
+          <h1>Good day, Shopkeeper <span>✦</span></h1>
+          <p class="heading-subtitle">Here’s what is happening at your store today.</p>
+        </div>
+        <button class="reset-button" id="resetButton" type="button" title="Restore the sample products and clear demo sales">↻ <span>Reset demo</span></button>
+      </section>
+
+      <section class="metrics-grid" aria-label="Today's shop summary">
+        <article class="metric-card revenue-card">
+          <div class="metric-top"><span class="metric-label">Today's sales</span><span class="metric-symbol">₹</span></div>
+          <strong class="metric-value" id="todayRevenue">₹0</strong>
+          <span class="metric-note"><span class="metric-dot green"></span> Total confirmed sales today</span>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span class="metric-label">Items sold today</span><span class="metric-symbol">▧</span></div>
+          <strong class="metric-value" id="todayItems">0</strong>
+          <span class="metric-note">Across all confirmed sales</span>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span class="metric-label">Products in stock</span><span class="metric-symbol">▤</span></div>
+          <strong class="metric-value" id="productCount">4</strong>
+          <span class="metric-note">Products being tracked</span>
+        </article>
+        <article class="metric-card warning-metric">
+          <div class="metric-top"><span class="metric-label">Low stock alerts</span><span class="metric-symbol">!</span></div>
+          <strong class="metric-value" id="lowStockCount">0</strong>
+          <span class="metric-note">Products to consider restocking</span>
+        </article>
+      </section>
+
+      <div class="content-grid">
+        <section class="panel voice-panel" aria-labelledby="voiceTitle">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">VOICE-LED SALES</p>
+              <h2 id="voiceTitle">Record a sale</h2>
+            </div>
+            <span class="live-badge"><span></span> READY</span>
+          </div>
+
+          <div class="voice-stage" id="voiceStage">
+            <div class="sound-orbit orbit-one"></div>
+            <div class="sound-orbit orbit-two"></div>
+            <button class="mic-button" id="micButton" type="button" aria-label="Start voice recording">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"></path></svg>
+            </button>
+          </div>
+          <p class="voice-prompt" id="voicePrompt">Tap the microphone and tell us what you sold</p>
+          <p class="voice-hint" id="voiceHint">For example: “I sold 2 rice packets and 1 oil bottle.”</p>
+          <div class="recognition-status" id="recognitionStatus" role="status" aria-live="polite"><span class="status-dot"></span> Ready to listen</div>
+
+          <div class="manual-divider"><span>OR TYPE YOUR SALE</span></div>
+          <form class="manual-entry" id="manualForm">
+            <label class="visually-hidden" for="saleText">Type the products and quantities sold</label>
+            <input id="saleText" type="text" autocomplete="off" placeholder="e.g. 2 rice packets and 1 oil bottle">
+            <button type="submit" aria-label="Review typed sale">Review <span>→</span></button>
+          </form>
+          <div class="voice-footnote"><span>ⓘ</span> Check the recognised details before confirming a sale.</div>
+        </section>
+
+        <section class="panel how-panel" aria-labelledby="howTitle">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">QUICK GUIDE</p>
+              <h2 id="howTitle">Easy as 1, 2, 3</h2>
+            </div>
+            <span class="guide-illustration" aria-hidden="true">✳</span>
+          </div>
+          <div class="guide-steps">
+            <div class="guide-step"><span class="step-number">01</span><div><strong>Speak</strong><p>Tell us the items and quantities you sold.</p></div><span class="step-icon">◖</span></div>
+            <div class="guide-step"><span class="step-number">02</span><div><strong>Check</strong><p>Review the products and quantities recognised.</p></div><span class="step-icon">✓</span></div>
+            <div class="guide-step"><span class="step-number">03</span><div><strong>Confirm</strong><p>Save the sale and let your stock update.</p></div><span class="step-icon">↗</span></div>
+          </div>
+          <div class="language-note"><span>அ</span><p><strong>Your language, your choice.</strong><br>Choose English or Tamil before speaking.</p></div>
+        </section>
+      </div>
+
+      <section class="panel review-panel hidden" id="reviewPanel" aria-labelledby="reviewTitle">
+        <div class="panel-heading review-heading">
+          <div><p class="eyebrow">CHECK BEFORE SAVING</p><h2 id="reviewTitle">Review your sale</h2></div>
+          <span class="review-tag">Pending confirmation</span>
+        </div>
+        <div class="transcript-box"><span class="transcript-icon">“</span><div><small>WHAT WE HEARD</small><p id="recognisedText">Your recognised speech will appear here.</p></div></div>
+        <div class="review-table-wrap">
+          <table class="review-table">
+            <thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th class="align-right">Amount</th><th><span class="visually-hidden">Remove item</span></th></tr></thead>
+            <tbody id="reviewRows"></tbody>
+          </table>
+        </div>
+        <div class="review-bottom">
+          <div class="review-note" id="reviewNote">You can change quantities before confirming.</div>
+          <div class="review-total"><span>Sale total</span><strong id="reviewTotal">₹0</strong></div>
+        </div>
+        <div class="review-actions"><button class="secondary-button" id="discardSaleButton" type="button">Cancel sale</button><button class="primary-button" id="confirmSaleButton" type="button">Confirm & save sale <span>→</span></button></div>
+      </section>
+
+      <div class="bottom-grid">
+        <section class="panel inventory-panel" id="inventory" aria-labelledby="inventoryTitle">
+          <div class="panel-heading">
+            <div><p class="eyebrow">YOUR PRODUCTS</p><h2 id="inventoryTitle">Stock overview</h2></div>
+            <span class="subtle-count" id="inventorySummary">4 products</span>
+          </div>
+          <div class="inventory-list" id="inventoryList"></div>
+        </section>
+
+        <section class="panel recent-panel" id="recent-sales" aria-labelledby="recentTitle">
+          <div class="panel-heading">
+            <div><p class="eyebrow">TRANSACTIONS</p><h2 id="recentTitle">Recent sales</h2></div>
+            <span class="recent-icon">◷</span>
+          </div>
+          <div class="recent-list" id="recentSalesList"></div>
+        </section>
+      </div>
+
+      <footer class="main-footer"><span>© 2026 KadaiKural · Built for small businesses in India</span><span>Simple business, spoken simply <b>✦</b></span></footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog class="example-dialog" id="exampleDialog">
+    <div class="dialog-head"><div><p class="eyebrow">TRY A SAMPLE</p><h2>What can I say?</h2></div><button class="dialog-close" id="closeExampleButton" type="button" aria-label="Close example">×</button></div>
+    <p>Say a simple sentence with the quantity and product name. KadaiKural will find the matching products in your stock list.</p>
+    <div class="example-speech">“I sold 2 rice packets and 1 oil bottle.”</div>
+    <button class="primary-button dialog-use-button" id="useExampleButton" type="button">Use this example <span>→</span></button>
+  </dialog>
+</body>
+</html>
